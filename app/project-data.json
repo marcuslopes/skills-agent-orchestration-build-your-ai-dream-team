@@ -1,0 +1,28 @@
+{
+  "projects": [
+    {
+      "name": "Atlas onboarding",
+      "owner": "Maya Chen",
+      "status": "On track",
+      "recentActivity": "Welcome flow review completed",
+      "priority": "High",
+      "summary": "Streamline the first-week experience for new customers."
+    },
+    {
+      "name": "Signal analytics",
+      "owner": "Jordan Lee",
+      "status": "At risk",
+      "recentActivity": "Data quality issues found in event exports",
+      "priority": "Critical",
+      "summary": "Create a dependable view of product adoption trends."
+    },
+    {
+      "name": "Northstar mobile",
+      "owner": "Priya Nair",
+      "status": "Planned",
+      "recentActivity": "Sprint scope is ready for team estimation",
+      "priority": "Medium",
+      "summary": "Bring the core dashboard experience to mobile devices."
+    }
+  ]
+}

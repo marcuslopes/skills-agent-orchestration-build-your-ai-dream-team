@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Project Pulse</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <div class="page-shell">
+      <header class="page-header">
+        <div>
+          <p class="eyebrow">Team overview</p>
+          <h1>Project Pulse</h1>
+          <p class="page-intro">A quick view of project health, ownership, and next steps.</p>
+        </div>
+      </header>
+
+      <main>
+        <section aria-labelledby="projects-heading">
+          <h2 id="projects-heading">Projects</h2>
+          <div id="project-dashboard" class="dashboard" aria-live="polite">
+            <p class="loading-state" role="status">Loading project data…</p>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script>
+      (() => {
+        const dashboard = document.querySelector("#project-dashboard");
+        const fallback = "Not provided";
+
+        function valueOf(record, field) {
+          if (!record || typeof record !== "object") return fallback;
+          const value = record[field];
+          return typeof value === "string" && value.trim() ? value.trim() : fallback;
+        }
+
+        function label(container, name, value) {
+          const item = document.createElement("div");
+          item.className = "project-card__meta-item";
+          const title = document.createElement("span");
+          title.className = "project-card__meta-label";
+          title.textContent = name;
+          const text = document.createElement("span");
+          text.textContent = value;
+          item.append(title, text);
+          container.append(item);
+        }
+
+        function badge(className, value, kind) {
+          const badgeElement = document.createElement("span");
+          const known = value.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+          const knownValues = className === "status"
+            ? ["on-track", "planned", "pending", "blocked", "at-risk"]
+            : ["low", "medium", "high", "critical"];
+          const styleValue = knownValues.includes(known) ? known : "unknown";
+          badgeElement.className = `${className} ${className}--${styleValue}`;
+          badgeElement.dataset[kind] = styleValue;
+          badgeElement.textContent = value;
+          return badgeElement;
+        }
+
+        function renderProjects(projects) {
+          dashboard.replaceChildren();
+          if (projects.length === 0) {
+            const empty = document.createElement("p");
+            empty.className = "empty-state";
+            empty.textContent = "No projects are available yet.";
+            dashboard.append(empty);
+            return;
+          }
+
+          projects.forEach((project) => {
+            const card = document.createElement("article");
+            card.className = "project-card";
+
+            const header = document.createElement("header");
+            header.className = "project-card__header";
+            const title = document.createElement("h3");
+            title.textContent = valueOf(project, "name");
+            const badges = document.createElement("div");
+            badges.append(
+              badge("status", valueOf(project, "status"), "status"),
+              badge("priority", valueOf(project, "priority"), "priority")
+            );
+            header.append(title, badges);
+
+            const summary = document.createElement("p");
+            summary.className = "project-card__summary";
+            summary.textContent = valueOf(project, "summary");
+
+            const meta = document.createElement("div");
+            meta.className = "project-card__meta";
+            label(meta, "Owner", valueOf(project, "owner"));
+            label(meta, "Recent activity", valueOf(project, "recentActivity"));
+
+            card.append(header, summary, meta);
+            dashboard.append(card);
+          });
+        }
+
+        function showError(message) {
+          dashboard.replaceChildren();
+          const error = document.createElement("p");
+          error.className = "error-state";
+          error.setAttribute("role", "alert");
+          error.textContent = message;
+          dashboard.append(error);
+        }
+
+        fetch("project-data.json")
+          .then((response) => {
+            if (!response.ok) throw new Error("FETCH_FAILED");
+            return response.json();
+          })
+          .then((data) => {
+            if (!data || !Array.isArray(data.projects)) {
+              throw new Error("INVALID_DATA");
+            }
+            renderProjects(data.projects);
+          })
+          .catch((error) => {
+            const message = error instanceof SyntaxError
+              ? "Project data is malformed and could not be read."
+              : error.message === "FETCH_FAILED" || error instanceof TypeError
+                ? "Project data could not be loaded. Please try again later."
+                : "Project data is missing or invalid.";
+            showError(message);
+          });
+      })();
+    </script>
+  </body>
+</html>
